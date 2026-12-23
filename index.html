@@ -490,6 +490,9 @@ body.isadmin .adm-only{display:block}
 @keyframes spFade{to{opacity:1}}
 @keyframes spGlow{to{opacity:1}}
 @keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kseg{display:flex;gap:8px;margin:2px 0 14px}
+.kseg button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd0ea;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
+.kseg button.on{background:linear-gradient(90deg,#ffc857,#ff9442);color:#1a1033;border-color:transparent}
 </style>
 </head>
 <body>
@@ -785,9 +788,10 @@ body.isadmin .adm-only{display:block}
       <div class="card" style="--c1:var(--gold);--c2:var(--red)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-key"/></svg></div>
-          <div><b>নতুন কী জেনারেটর</b><small>মেম্বারের জন্য অ্যাক্সেস কী বানান</small></div>
+          <div><b>নতুন কী জেনারেটর</b><small id="kGenSub">মেম্বারের জন্য অ্যাক্সেস কী বানান</small></div>
         </div>
-        <label class="lbl" for="kName" style="margin-top:0">মেম্বারের নাম (ঐচ্ছিক)</label>
+        <div class="kseg" id="kType"><button type="button" class="on" data-ty="m">মেম্বার</button><button type="button" data-ty="o">ওনার</button></div>
+        <label class="lbl" id="kNameLbl" for="kName" style="margin-top:0">মেম্বারের নাম (ঐচ্ছিক)</label>
         <input class="input" id="kName" type="text" placeholder="যেমন: রাকিব" maxlength="30" autocomplete="off">
         <span class="lbl">কী-এর মেয়াদ (দিন অথবা ঘণ্টা বেছে নিন)</span>
         <div class="selrow">
@@ -805,6 +809,7 @@ body.isadmin .adm-only{display:block}
           <div class="step"><svg class="ic"><use href="#i-list"/></svg></div>
           <div><b>তৈরি করা কী-সমূহ</b><small id="kSub">এই ডিভাইসে সংরক্ষিত</small></div>
         </div>
+        <div class="kseg" id="kTabs"></div>
         <div id="kList"></div>
       </div>
     </div>
@@ -2014,7 +2019,19 @@ body.isadmin .adm-only{display:block}
   function loadKeys(){try{return JSON.parse(ls('minar_keys')||'[]')}catch(e){return []}}
   function saveKeys(a){ls('minar_keys',JSON.stringify(a))}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  var cloudMap=null,cloudErr='';
+  var cloudMap=null,cloudErr='',kTy='m',kTab='m';
+  $('#kType').addEventListener('click',function(e){
+    var b=e.target.closest('[data-ty]');if(!b)return;
+    kTy=b.dataset.ty;
+    [].forEach.call($('#kType').children,function(x){x.classList.toggle('on',x===b)});
+    $('#kNameLbl').textContent=kTy==='o'?'ওনার কী-এর নাম (ঐচ্ছিক)':'মেম্বারের নাম (ঐচ্ছিক)';
+    $('#kGenSub').textContent=kTy==='o'?'ওনারের নিজের জন্য আলাদা কী, হিসাব আলাদা থাকবে':'মেম্বারের জন্য অ্যাক্সেস কী বানান';
+    $('#kName').placeholder=kTy==='o'?'যেমন: আমার ফোন':'যেমন: রাকিব';
+  });
+  $('#kTabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-tab]');if(!b)return;
+    kTab=b.dataset.tab;renderKeys();
+  });
   function loadCloud(){
     if(!cloudOn())return;
     cj('keys').then(function(m){cloudMap=m||{};cloudErr='';renderKeys()}).catch(function(e){cloudErr=(e&&e.message)||'সংযোগ হয়নি';renderKeys()});
@@ -2026,7 +2043,7 @@ body.isadmin .adm-only{display:block}
       var have={};a.forEach(function(k){have[kid(k.key)]=1});
       Object.keys(cloudMap).forEach(function(id){
         var m=cloudMap[id]&&cloudMap[id].m;
-        if(m&&!have[id])a.push({key:fromId(id),name:m.n||'',dur:m.dur||0,exp:m.exp||0,created:m.c||0});
+        if(m&&!have[id])a.push({key:fromId(id),name:m.n||'',dur:m.dur||0,exp:m.exp||0,created:m.c||0,t:m.t==='o'?'o':'m'});
       });
       a.sort(function(x,y){return (y.created||0)-(x.created||0)});
     }
@@ -2043,9 +2060,12 @@ body.isadmin .adm-only{display:block}
     $('#kHint').innerHTML=cst+(cloudOn()
       ?'প্রতিটি কী প্রথম যে ডিভাইসে চালু হবে শুধু সেখানেই চলবে। অন্য ডিভাইসে দিলে খুলবে না। মেয়াদ কী তৈরির সময় থেকে গোনা শুরু হয়।'
       :'ক্লাউড সেট করা নেই, তাই কী এক ডিভাইসে লক হয় না এবং ব্যবহার দেখা যায় না। চালু করতে ফাইলের CLOUD_URL-এ ফায়ারবেস লিংক বসান। মেয়াদ কী তৈরির সময় থেকে গোনা শুরু হয়।');
-    var a=allKeys(),h='';
-    $('#kSub').textContent=a.length?a.length+'টি কী'+(cloudOn()?' (ক্লাউডে স্থায়ীভাবে সংরক্ষিত)':' এই ডিভাইসে সংরক্ষিত'):'এখনো কোনো কী তৈরি হয়নি';
-    if(!a.length){$('#kList').innerHTML='<div class="empty" style="padding:14px 6px">কী জেনারেট করলে এখানে লিস্ট দেখা যাবে</div>';return}
+    var all=allKeys(),h='',nM=0,nO=0;
+    all.forEach(function(k){if(k.t==='o')nO++;else nM++});
+    $('#kSub').textContent=all.length?'মেম্বার '+nM+'টি · ওনার '+nO+'টি'+(cloudOn()?' (ক্লাউডে সংরক্ষিত)':' (এই ডিভাইসে সংরক্ষিত)'):'এখনো কোনো কী তৈরি হয়নি';
+    $('#kTabs').innerHTML='<button type="button" data-tab="m" class="'+(kTab==='m'?'on':'')+'">মেম্বার ('+nM+')</button><button type="button" data-tab="o" class="'+(kTab==='o'?'on':'')+'">ওনার ('+nO+')</button>';
+    var a=all.filter(function(k){return (k.t==='o')===(kTab==='o')});
+    if(!a.length){$('#kList').innerHTML='<div class="empty" style="padding:14px 6px">'+(kTab==='o'?'ওনারের কোনো কী এখনো তৈরি হয়নি':'মেম্বারের কোনো কী এখনো তৈরি হয়নি')+'</div>';return}
     var now=Date.now();
     a.forEach(function(k,i){
       var dead=k.exp&&now>=k.exp,cs=cloudOn()&&cloudMap?cloudMap[kid(k.key)]:null,st='',act='';
@@ -2087,15 +2107,15 @@ body.isadmin .adm-only{display:block}
     var dm=planFromSel();
     if(dm===null){toast('আগে মেয়াদ বেছে নিন');return}
     var a=loadKeys(),k=makeKey(dm,Date.now(),a.map(function(x){return x.key}));
-    k.name=$('#kName').value.trim();
+    k.name=$('#kName').value.trim();k.t=kTy;kTab=kTy;
     a.unshift(k);saveKeys(a);
     if(cloudOn()){
-      fbf(cu('keys/'+kid(k.key)+'/m'),{method:'PUT',body:JSON.stringify({n:k.name||'',dur:k.dur||0,exp:k.exp||0,c:k.created})})
+      fbf(cu('keys/'+kid(k.key)+'/m'),{method:'PUT',body:JSON.stringify({n:k.name||'',dur:k.dur||0,exp:k.exp||0,c:k.created,t:k.t})})
         .then(function(r){if(!r.ok)throw 0;loadCloud()}).catch(function(){cloudErr=cloudErr||'সংরক্ষণ ব্যর্থ';renderKeys();toast('কী ক্লাউডে সংরক্ষণ হয়নি, নিচের ত্রুটির বার্তা দেখুন')});
     }
     $('#kName').value='';
     $('#kRes').innerHTML=
-      '<div class="keyres"><small>নতুন কী তৈরি হয়েছে'+(k.name?' ('+esc(k.name)+')':'')+'</small>'+
+      '<div class="keyres"><small>নতুন '+(k.t==='o'?'ওনার':'মেম্বার')+' কী তৈরি হয়েছে'+(k.name?' ('+esc(k.name)+')':'')+'</small>'+
       '<div class="kv">'+k.key+'</div>'+
       '<small style="display:block;margin-bottom:12px">'+planLabel(k.dur)+' &middot; '+(k.exp?'শেষ: '+fmtDT(k.exp):'কখনো শেষ হবে না')+'</small>'+
       '<button class="act copy" id="kResCopy" style="width:100%"><svg class="ic"><use href="#i-copy"/></svg>কী কপি করুন</button></div>';
