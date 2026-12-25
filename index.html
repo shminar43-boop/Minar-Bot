@@ -491,6 +491,8 @@ body.isadmin .adm-only{display:block}
 @keyframes spGlow{to{opacity:1}}
 @keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .kseg{display:flex;gap:8px;margin:2px 0 14px}
+#v-keys .gh{display:none!important}
+#kGrp button{padding:10px 2px;font-size:13px}
 .kseg button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd0ea;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
 .kseg button.on{background:linear-gradient(90deg,#ffc857,#ff9442);color:#1a1033;border-color:transparent}
 </style>
@@ -760,7 +762,9 @@ body.isadmin .adm-only{display:block}
 
     <!-- ========== ADMIN: KEY MANAGER ========== -->
     <div class="view" id="v-keys">
-      <div class="card" id="reqCard" style="--c1:var(--green);--c2:var(--cyan);display:none">
+      <div class="kseg" id="kGrp" style="margin-bottom:14px"></div>
+      <p class="hint" id="reqNoCfg" data-g="r" style="display:none">আগে সেটিং ট্যাবে টেলিগ্রাম বটের সংযোগ দিন, তাহলে রিকোয়েস্ট এখানে আসবে।</p>
+      <div class="card" data-g="r" id="reqCard" style="--c1:var(--green);--c2:var(--cyan);display:none">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-bolt"/></svg></div>
           <div><b>মেম্বারের রিকোয়েস্ট</b><small id="reqSub">টেলিগ্রাম বট থেকে আসা অনুরোধ</small></div>
@@ -768,7 +772,7 @@ body.isadmin .adm-only{display:block}
         <div id="reqList"></div>
       </div>
 
-      <div class="card" style="--c1:var(--gold);--c2:var(--violet)">
+      <div class="card" data-g="s" style="--c1:var(--gold);--c2:var(--violet)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-star"/></svg></div>
           <div><b>বটের আইকন</b><small>ছবি বাছলে লোগো ও ট্যাব আইকন বদলাবে</small></div>
@@ -784,7 +788,7 @@ body.isadmin .adm-only{display:block}
         <p class="hint" style="margin-top:10px">হোম স্ক্রিনে ইনস্টল করা অ্যাপের আইকন ইনস্টলের সময়ের আইকনই থাকে। সেটা বদলাতে GitHub-এ icon-192.png ও icon-512.png বদলে দিন।</p>
       </div>
 
-      <div class="card" style="--c1:var(--violet);--c2:var(--cyan)">
+      <div class="card" data-g="s" style="--c1:var(--violet);--c2:var(--cyan)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-user"/></svg></div>
           <div><b>বটের নাম</b><small>লগইন ও উপরের বারে এই নাম দেখাবে</small></div>
@@ -793,7 +797,7 @@ body.isadmin .adm-only{display:block}
         <button class="btn-main" id="nameSave" style="margin-top:12px"><svg class="ic"><use href="#i-check"/></svg>নাম সংরক্ষণ করুন</button>
       </div>
 
-      <div class="card" style="--c1:var(--gold);--c2:var(--red)">
+      <div class="card" data-g="k" style="--c1:var(--gold);--c2:var(--red)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-key"/></svg></div>
           <div><b>নতুন কী জেনারেটর</b><small id="kGenSub">মেম্বারের জন্য অ্যাক্সেস কী বানান</small></div>
@@ -812,7 +816,7 @@ body.isadmin .adm-only{display:block}
         <p class="hint" id="kHint"></p>
       </div>
 
-      <div class="card" style="--c1:var(--cyan);--c2:var(--violet)">
+      <div class="card" data-g="k" style="--c1:var(--cyan);--c2:var(--violet)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-list"/></svg></div>
           <div><b>তৈরি করা কী-সমূহ</b><small id="kSub">এই ডিভাইসে সংরক্ষিত</small></div>
@@ -822,7 +826,7 @@ body.isadmin .adm-only{display:block}
         <div id="kList"></div>
       </div>
 
-      <div class="card" style="--c1:var(--violet);--c2:var(--green)">
+      <div class="card" data-g="t" style="--c1:var(--violet);--c2:var(--green)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-user"/></svg></div>
           <div><b>টিম সদস্য</b><small id="tmSub">যারা টেলিগ্রাম বটে কী চাইতে পারবে</small></div>
@@ -832,7 +836,7 @@ body.isadmin .adm-only{display:block}
         <div id="tmList" style="margin-top:14px"></div>
       </div>
 
-      <div class="card" style="--c1:var(--cyan);--c2:var(--violet)">
+      <div class="card" data-g="s" style="--c1:var(--cyan);--c2:var(--violet)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-shield"/></svg></div>
           <div><b>টেলিগ্রাম বট সংযোগ</b><small>ওয়ার্কারের লিংক ও অ্যাডমিন সিক্রেট একবার বসান</small></div>
@@ -842,6 +846,19 @@ body.isadmin .adm-only{display:block}
         <button class="btn-main" id="twSave" style="margin-top:12px"><svg class="ic"><use href="#i-check"/></svg>সংরক্ষণ ও যাচাই</button>
         <button class="link-btn" id="twDel" style="display:none;margin-top:10px">সংযোগ মুছুন</button>
         <p class="hint" id="twHint"></p>
+      </div>
+
+      <div class="card" data-g="s" style="--c1:var(--gold);--c2:var(--violet)">
+        <div class="card-h">
+          <div class="step"><svg class="ic"><use href="#i-star"/></svg></div>
+          <div><b>টেলিগ্রাম বট সাজান</b><small>বটের নাম, বায়ো ও লোগো এক চাপে বদলায়</small></div>
+        </div>
+        <label class="lbl" for="brName" style="margin-top:0">বটের নাম</label>
+        <input class="input" id="brName" type="text" maxlength="64" value="Minar Bot Key Desk" autocomplete="off">
+        <label class="lbl" for="brAbout">ছোট বায়ো</label>
+        <input class="input" id="brAbout" type="text" maxlength="120" value="মিনার বটের অফিশিয়াল কী ডেস্ক। শুধু অনুমোদিত টিমের জন্য।" autocomplete="off">
+        <button class="btn-main" id="brGo" style="margin-top:12px"><svg class="ic"><use href="#i-check"/></svg>বট সাজান</button>
+        <p class="hint" id="brHint">লোগো ও স্বাগত অ্যানিমেশন সাইটের bot ফোল্ডার থেকে নেওয়া হয়।</p>
       </div>
     </div>
 
@@ -2169,10 +2186,27 @@ body.isadmin .adm-only{display:block}
             function(){throw new Error('ওয়ার্কারের সাথে সংযোগ হয়নি, লিংক ও ইন্টারনেট দেখুন')});
   }
   var reqList=[],reqErr='',teamList=[];
+  /* ---------- কী ম্যানেজার ক্যাটাগরি ---------- */
+  var kGrp=ls('minar_kgrp')||'k';
+  var GRPS=[['r','রিকোয়েস্ট'],['k','কী'],['t','টিম'],['s','সেটিং']];
+  function showGrp(){
+    var cfg=!!twCfg();
+    document.querySelectorAll('#v-keys [data-g]').forEach(function(el){el.classList.toggle('gh',el.dataset.g!==kGrp)});
+    var nc=$('#reqNoCfg');if(nc)nc.style.display=(kGrp==='r'&&!cfg)?'block':'none';
+    $('#kGrp').innerHTML=GRPS.map(function(g){
+      var n=g[0]==='r'&&reqList.length?' ('+reqList.length+')':'';
+      return '<button type="button" data-grp="'+g[0]+'" class="'+(kGrp===g[0]?'on':'')+'">'+g[1]+n+'</button>';
+    }).join('');
+  }
+  $('#kGrp').addEventListener('click',function(e){
+    var b=e.target.closest('[data-grp]');if(!b)return;
+    kGrp=b.dataset.grp;ls('minar_kgrp',kGrp);showGrp();window.scrollTo(0,0);
+  });
+
   function renderReqs(){
     var c=twCfg(),card=$('#reqCard'),bd=$('#reqBadge');
     card.style.display=c?'block':'none';
-    if(!c){bd.style.display='none';return}
+    if(!c){bd.style.display='none';showGrp();return}
     bd.style.display=reqList.length?'inline-block':'none';bd.textContent=reqList.length;
     $('#reqSub').textContent=reqErr?reqErr:(reqList.length?reqList.length+'টি রিকোয়েস্ট অপেক্ষায়':'কোনো রিকোয়েস্ট নেই');
     var h='';
@@ -2184,10 +2218,35 @@ body.isadmin .adm-only{display:block}
       '</div></div>';
     });
     $('#reqList').innerHTML=h;
+    showGrp();
+  }
+
+  function syncIssued(){
+    if(!twCfg())return Promise.resolve();
+    return twf('/api/issued').then(function(j){
+      var l=j.list||[];if(!l.length)return;
+      var loc=loadKeys(),have={};loc.forEach(function(k){have[kid(k.key)]=1});
+      var done=[],chain=Promise.resolve();
+      l.forEach(function(it){
+        chain=chain.then(function(){
+          var meta=JSON.stringify({n:it.name||'',dur:it.dur||0,exp:it.exp||0,c:it.c||0,t:'m',tg:it.tg||null});
+          var put=cloudOn()?fbf(cu('keys/'+kid(it.key)+'/m'),{method:'PUT',body:meta}).then(function(x){if(!x.ok)throw 0}):Promise.resolve();
+          return put.then(function(){
+            if(!have[kid(it.key)]){loc.unshift({key:it.key,name:it.name||'',dur:it.dur||0,exp:it.exp||0,created:it.c||0,t:'m',tg:it.tg||null});have[kid(it.key)]=1}
+            done.push(it.key);
+          }).catch(function(){});
+        });
+      });
+      return chain.then(function(){
+        if(!done.length)return;
+        saveKeys(loc);
+        return twf('/api/issued/ack',{keys:done}).then(function(){toast(done.length+'টি কী টেলিগ্রাম থেকে লিস্টে যোগ হয়েছে');loadCloud();renderKeys()});
+      });
+    }).catch(function(){});
   }
   function loadReqs(){
     if(!twCfg()){reqList=[];renderReqs();return Promise.resolve()}
-    return twf('/api/requests').then(function(j){reqList=j.list||[];reqErr='';renderReqs()}).catch(function(e){reqErr=e.message;renderReqs()});
+    return twf('/api/requests').then(function(j){reqList=j.list||[];reqErr='';renderReqs();return syncIssued()}).catch(function(e){reqErr=e.message;renderReqs()});
   }
   function renderTeam(){
     var c=twCfg();
@@ -2268,8 +2327,17 @@ body.isadmin .adm-only{display:block}
     if(!confirm('এই ডিভাইস থেকে বটের সংযোগ মুছবেন?'))return;
     ls('minar_tgw',null);reqList=[];teamList=[];twUi();renderReqs();renderTeam();toast('সংযোগ মোছা হয়েছে');
   });
+
+  $('#brGo').addEventListener('click',function(){
+    var b=$('#brGo');b.disabled=true;$('#brHint').textContent='পাঠানো হচ্ছে...';
+    twf('/api/brand',{name:$('#brName').value.trim(),about:$('#brAbout').value.trim()}).then(function(j){
+      var r=j.result||{};
+      $('#brHint').textContent='নাম: '+(r.name?'ঠিক':'হয়নি')+' · বায়ো: '+(r.about?'ঠিক':'হয়নি')+' · বর্ণনা: '+(r.desc?'ঠিক':'হয়নি')+' · লোগো: '+(r.photo?'ঠিক':'হয়নি'+(r.photoErr?' ('+r.photoErr+')':''));
+      b.disabled=false;toast('বট সাজানো হয়েছে');
+    }).catch(function(er){b.disabled=false;$('#brHint').textContent='ব্যর্থ: '+er.message})
+  });
   setInterval(function(){if(document.body.classList.contains('isadmin')&&!document.hidden&&twCfg())loadReqs()},45000);
-  twUi();renderReqs();renderTeam();
+  twUi();renderReqs();renderTeam();showGrp();
   renderKeys();loadCloud();
   buildMarkets($('#sMarkets'),function(m){sMarket=m;renderStats()});
   $('#sMarkets .chip').classList.add('active');
