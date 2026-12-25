@@ -1,5 +1,5 @@
 /* Minar Bot service worker: অ্যাপের ফাইল ক্যাশ করে, নতুন ভার্সন এলে নিজে আপডেট নেয় */
-var V = 'minar-v20';
+var V = 'minar-v21';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

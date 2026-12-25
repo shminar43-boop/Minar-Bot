@@ -580,7 +580,7 @@ body.isadmin .adm-only{display:block}
 
     <nav class="tabs" id="tabs">
       <button class="tab active" data-t="list"><svg class="ic"><use href="#i-list"/></svg>সিগন্যাল লিস্ট</button>
-      <button class="tab" data-t="keys"><svg class="ic"><use href="#i-key"/></svg>কী ম্যানেজার</button>
+      <button class="tab" data-t="keys"><svg class="ic"><use href="#i-key"/></svg>কী ম্যানেজার<span class="badge off" id="reqBadge" style="display:none;margin-left:6px"></span></button>
       <button class="tab" data-t="member"><svg class="ic"><use href="#i-user"/></svg>মেম্বার ভিউ</button>
       <button class="tab" data-t="stats"><svg class="ic"><use href="#i-trophy"/></svg>বিশ্লেষণ</button>
     </nav>
@@ -760,6 +760,14 @@ body.isadmin .adm-only{display:block}
 
     <!-- ========== ADMIN: KEY MANAGER ========== -->
     <div class="view" id="v-keys">
+      <div class="card" id="reqCard" style="--c1:var(--green);--c2:var(--cyan);display:none">
+        <div class="card-h">
+          <div class="step"><svg class="ic"><use href="#i-bolt"/></svg></div>
+          <div><b>মেম্বারের রিকোয়েস্ট</b><small id="reqSub">টেলিগ্রাম বট থেকে আসা অনুরোধ</small></div>
+        </div>
+        <div id="reqList"></div>
+      </div>
+
       <div class="card" style="--c1:var(--gold);--c2:var(--violet)">
         <div class="card-h">
           <div class="step"><svg class="ic"><use href="#i-star"/></svg></div>
@@ -809,8 +817,31 @@ body.isadmin .adm-only{display:block}
           <div class="step"><svg class="ic"><use href="#i-list"/></svg></div>
           <div><b>তৈরি করা কী-সমূহ</b><small id="kSub">এই ডিভাইসে সংরক্ষিত</small></div>
         </div>
+        <input class="input" id="kSearch" type="search" placeholder="নাম, টেলিগ্রাম আইডি বা কী খুঁজুন" autocomplete="off" style="margin-bottom:12px">
         <div class="kseg" id="kTabs"></div>
         <div id="kList"></div>
+      </div>
+
+      <div class="card" style="--c1:var(--violet);--c2:var(--green)">
+        <div class="card-h">
+          <div class="step"><svg class="ic"><use href="#i-user"/></svg></div>
+          <div><b>টিম সদস্য</b><small id="tmSub">যারা টেলিগ্রাম বটে কী চাইতে পারবে</small></div>
+        </div>
+        <button class="btn-main" id="tmInvite"><svg class="ic"><use href="#i-plus"/></svg>ইনভাইট কোড বানান</button>
+        <div id="tmCode"></div>
+        <div id="tmList" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" style="--c1:var(--cyan);--c2:var(--violet)">
+        <div class="card-h">
+          <div class="step"><svg class="ic"><use href="#i-shield"/></svg></div>
+          <div><b>টেলিগ্রাম বট সংযোগ</b><small>ওয়ার্কারের লিংক ও অ্যাডমিন সিক্রেট একবার বসান</small></div>
+        </div>
+        <input class="input" id="twUrl" type="url" placeholder="https://......workers.dev" autocomplete="off">
+        <input class="input" id="twSec" type="password" placeholder="অ্যাডমিন সিক্রেট" autocomplete="off" style="margin-top:8px">
+        <button class="btn-main" id="twSave" style="margin-top:12px"><svg class="ic"><use href="#i-check"/></svg>সংরক্ষণ ও যাচাই</button>
+        <button class="link-btn" id="twDel" style="display:none;margin-top:10px">সংযোগ মুছুন</button>
+        <p class="hint" id="twHint"></p>
       </div>
     </div>
 
@@ -1288,6 +1319,7 @@ body.isadmin .adm-only{display:block}
     ['member','list','keys','stats'].forEach(function(n){$('#v-'+n).classList.toggle('active',n===t)});
     document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.t===t)});
     if(t==='keys'&&typeof loadCloud==='function')loadCloud();
+    if(document.body.classList.contains('isadmin')&&typeof loadReqs==='function'){loadReqs();if(t==='keys')loadTeam()}
     if(t==='stats'&&typeof renderStats==='function')renderStats();
     window.scrollTo(0,0);
   }
@@ -2019,7 +2051,7 @@ body.isadmin .adm-only{display:block}
   function loadKeys(){try{return JSON.parse(ls('minar_keys')||'[]')}catch(e){return []}}
   function saveKeys(a){ls('minar_keys',JSON.stringify(a))}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  var cloudMap=null,cloudErr='',kTy='m',kTab='m';
+  var cloudMap=null,cloudErr='',kTy='m',kTab='m',kQ='';
   $('#kType').addEventListener('click',function(e){
     var b=e.target.closest('[data-ty]');if(!b)return;
     kTy=b.dataset.ty;
@@ -2043,7 +2075,7 @@ body.isadmin .adm-only{display:block}
       var have={};a.forEach(function(k){have[kid(k.key)]=1});
       Object.keys(cloudMap).forEach(function(id){
         var m=cloudMap[id]&&cloudMap[id].m;
-        if(m&&!have[id])a.push({key:fromId(id),name:m.n||'',dur:m.dur||0,exp:m.exp||0,created:m.c||0,t:m.t==='o'?'o':'m'});
+        if(m&&!have[id])a.push({key:fromId(id),name:m.n||'',dur:m.dur||0,exp:m.exp||0,created:m.c||0,t:m.t==='o'?'o':'m',tg:m.tg||null});
       });
       a.sort(function(x,y){return (y.created||0)-(x.created||0)});
     }
@@ -2065,6 +2097,8 @@ body.isadmin .adm-only{display:block}
     $('#kSub').textContent=all.length?'মেম্বার '+nM+'টি · ওনার '+nO+'টি'+(cloudOn()?' (ক্লাউডে সংরক্ষিত)':' (এই ডিভাইসে সংরক্ষিত)'):'এখনো কোনো কী তৈরি হয়নি';
     $('#kTabs').innerHTML='<button type="button" data-tab="m" class="'+(kTab==='m'?'on':'')+'">মেম্বার ('+nM+')</button><button type="button" data-tab="o" class="'+(kTab==='o'?'on':'')+'">ওনার ('+nO+')</button>';
     var a=all.filter(function(k){return (k.t==='o')===(kTab==='o')});
+    if(kQ){a=all.filter(function(k){return ((k.name||'')+' '+k.key+' '+(k.tg?(k.tg.for||'')+' '+(k.tg.byn||''):'')).toLowerCase().indexOf(kQ)>-1})}
+    if(!a.length&&kQ){$('#kList').innerHTML='<div class="empty" style="padding:14px 6px">কিছু পাওয়া যায়নি</div>';return}
     if(!a.length){$('#kList').innerHTML='<div class="empty" style="padding:14px 6px">'+(kTab==='o'?'ওনারের কোনো কী এখনো তৈরি হয়নি':'মেম্বারের কোনো কী এখনো তৈরি হয়নি')+'</div>';return}
     var now=Date.now();
     a.forEach(function(k,i){
@@ -2084,7 +2118,7 @@ body.isadmin .adm-only{display:block}
           '<div class="kname">'+(k.name?esc(k.name):'নামহীন')+' <span class="badge '+(dead?'off':'ok')+'">'+(dead?'মেয়াদ শেষ':'সক্রিয়')+'</span>'+st+'</div>'+
           '<div class="kval">'+k.key+'</div>'+
           '<div class="kexp">'+planLabel(k.dur||0)+' &middot; '+(k.exp?'শেষ: '+fmtDT(k.exp):'লাইফটাইম')+'</div>'+
-          '<div class="kexp">তৈরি: '+fmtDT(k.created)+'</div>'+
+          '<div class="kexp">তৈরি: '+fmtDT(k.created)+'</div>'+(k.tg?'<div class="kexp">টেলিগ্রাম: <b>'+esc(k.tg.for||'')+'</b> &middot; প্রেরক: '+esc(k.tg.byn||'')+'</div>':'')+
           (cloudOn()&&cs&&cs.u?'<div class="kmeta"><span>ব্যবহার শুরু</span><b>'+fmtDT(cs.u.t)+'</b><span>আইপি</span><b>'+esc(cs.u.ip||'পাওয়া যায়নি')+'</b></div>':'')+act+
         '</div>'+
         '<button class="mini-btn" data-copy="'+k.key+'" aria-label="কপি"><svg class="ic"><use href="#i-copy"/></svg></button>'+
@@ -2098,8 +2132,8 @@ body.isadmin .adm-only{display:block}
     var rs=e.target.closest('[data-reset]'),bl=e.target.closest('[data-block]'),ub=e.target.closest('[data-unblock]');
     function cdo(path,opt,msg){fbf(cu(path),opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);toast(msg);loadCloud()}).catch(function(){toast('ক্লাউডে পাঠানো যায়নি')})}
     if(rs)cdo('keys/'+kid(rs.dataset.reset)+'/u',{method:'DELETE'},'ডিভাইস রিসেট হয়েছে, কী এখন নতুন ডিভাইসে চলবে');
-    if(bl)cdo('keys/'+kid(bl.dataset.block)+'/b',{method:'PUT',body:'1'},'কী ব্লক হয়েছে');
-    if(ub)cdo('keys/'+kid(ub.dataset.unblock)+'/b',{method:'DELETE'},'কী আনব্লক হয়েছে');
+    if(bl){tgUserBlock(bl.dataset.block,true);cdo('keys/'+kid(bl.dataset.block)+'/b',{method:'PUT',body:'1'},'কী ব্লক হয়েছে')}
+    if(ub){tgUserBlock(ub.dataset.unblock,false);cdo('keys/'+kid(ub.dataset.unblock)+'/b',{method:'DELETE'},'কী আনব্লক হয়েছে')}
     if(c)copyText(c.dataset.copy,'কী কপি হয়েছে');
     if(d){saveKeys(loadKeys().filter(function(k){return k.key!==d.dataset.del}));renderKeys();toast('লিস্ট থেকে মুছে ফেলা হয়েছে')}
   });
@@ -2107,7 +2141,7 @@ body.isadmin .adm-only{display:block}
     var dm=planFromSel();
     if(dm===null){toast('আগে মেয়াদ বেছে নিন');return}
     var a=loadKeys(),k=makeKey(dm,Date.now(),a.map(function(x){return x.key}));
-    k.name=$('#kName').value.trim();k.t=kTy;kTab=kTy;
+    k.name=$('#kName').value.trim();k.t=kTy;kTab=kTy;kQ='';$('#kSearch').value='';
     a.unshift(k);saveKeys(a);
     if(cloudOn()){
       fbf(cu('keys/'+kid(k.key)+'/m'),{method:'PUT',body:JSON.stringify({n:k.name||'',dur:k.dur||0,exp:k.exp||0,c:k.created,t:k.t})})
@@ -2123,6 +2157,119 @@ body.isadmin .adm-only{display:block}
     renderKeys();
     toast('নতুন কী তৈরি হয়েছে');
   });
+
+  /* ---------- টেলিগ্রাম বট: রিকোয়েস্ট, টিম, সংযোগ ---------- */
+  $('#kSearch').addEventListener('input',function(){kQ=this.value.trim().toLowerCase();renderKeys()});
+  function twCfg(){try{var c=JSON.parse(ls('minar_tgw')||'null');return c&&c.u&&c.s?c:null}catch(e){return null}}
+  function twf(path,body,cfg){
+    var c=cfg||twCfg();
+    if(!c)return Promise.reject(new Error('টেলিগ্রাম বটের সংযোগ দেওয়া নেই'));
+    return fetch(c.u.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'Authorization':'Bearer '+c.s,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+      .then(function(r){return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status}}).then(function(j){if(!r.ok||!j||!j.ok)throw new Error((j&&j.error)||('HTTP '+r.status));return j})},
+            function(){throw new Error('ওয়ার্কারের সাথে সংযোগ হয়নি, লিংক ও ইন্টারনেট দেখুন')});
+  }
+  var reqList=[],reqErr='',teamList=[];
+  function renderReqs(){
+    var c=twCfg(),card=$('#reqCard'),bd=$('#reqBadge');
+    card.style.display=c?'block':'none';
+    if(!c){bd.style.display='none';return}
+    bd.style.display=reqList.length?'inline-block':'none';bd.textContent=reqList.length;
+    $('#reqSub').textContent=reqErr?reqErr:(reqList.length?reqList.length+'টি রিকোয়েস্ট অপেক্ষায়':'কোনো রিকোয়েস্ট নেই');
+    var h='';
+    reqList.forEach(function(r,i){
+      h+='<div class="krow" style="animation-delay:'+(i*40)+'ms"><div class="kinfo">'+
+        '<div class="kname">'+esc(r.for)+' <span class="badge ok">'+planLabel(r.dur)+'</span></div>'+
+        '<div class="kexp">প্রেরক: '+esc(r.byn||'')+' &middot; '+fmtDT(r.t)+'</div>'+
+        '<div class="kact"><button data-racc="'+esc(r.id)+'">অ্যাকসেপ্ট</button><button data-rrej="'+esc(r.id)+'">বাতিল</button></div>'+
+      '</div></div>';
+    });
+    $('#reqList').innerHTML=h;
+  }
+  function loadReqs(){
+    if(!twCfg()){reqList=[];renderReqs();return Promise.resolve()}
+    return twf('/api/requests').then(function(j){reqList=j.list||[];reqErr='';renderReqs()}).catch(function(e){reqErr=e.message;renderReqs()});
+  }
+  function renderTeam(){
+    var c=twCfg();
+    $('#tmSub').textContent=c?(teamList.length?teamList.length+' জন টিম সদস্য':'এখনো কেউ যোগ হয়নি'):'আগে নিচে বটের সংযোগ দিন';
+    var h='';
+    teamList.forEach(function(m,i){
+      h+='<div class="krow" style="animation-delay:'+(i*40)+'ms"><div class="kinfo"><div class="kname">'+(m.un?'@'+esc(m.un):esc(m.name||'নামহীন'))+'</div>'+
+        '<div class="kexp">যোগ: '+fmtDT(m.t)+' &middot; আইডি: '+esc(String(m.id))+'</div></div>'+
+        '<button class="mini-btn del" data-trm="'+esc(String(m.id))+'" aria-label="সরান"><svg class="ic"><use href="#i-trash"/></svg></button></div>';
+    });
+    $('#tmList').innerHTML=h;
+  }
+  function loadTeam(){
+    if(!twCfg()){teamList=[];renderTeam();return}
+    twf('/api/team').then(function(j){teamList=j.list||[];renderTeam()}).catch(function(e){toast(e.message)});
+  }
+  $('#reqList').addEventListener('click',function(e){
+    var ac=e.target.closest('[data-racc]'),rj=e.target.closest('[data-rrej]'),btn=ac||rj;
+    if(!btn)return;
+    var id=ac?ac.dataset.racc:rj.dataset.rrej,r=reqList.filter(function(x){return x.id===id})[0];
+    if(!r)return;
+    btn.disabled=true;
+    if(rj){
+      twf('/api/reject',{id:id}).then(function(){toast('রিকোয়েস্ট বাতিল হয়েছে');loadReqs()}).catch(function(er){btn.disabled=false;toast(er.message)});
+      return;
+    }
+    var a=loadKeys(),k=makeKey(r.dur,Date.now(),a.map(function(x){return x.key}));
+    k.name=r.for;k.t='m';k.tg={by:r.by,byn:r.byn||'',for:r.for};
+    var meta=JSON.stringify({n:k.name,dur:k.dur||0,exp:k.exp||0,c:k.created,t:'m',tg:k.tg});
+    var save=cloudOn()?fbf(cu('keys/'+kid(k.key)+'/m'),{method:'PUT',body:meta}).then(function(x){if(!x.ok)throw new Error('কী ক্লাউডে সংরক্ষণ হয়নি')}):Promise.resolve();
+    save.then(function(){return twf('/api/accept',{id:r.id,key:k.key,plan:planLabel(k.dur),exp:k.exp?fmtDT(k.exp):''})})
+      .then(function(){
+        var b=loadKeys();b.unshift(k);saveKeys(b);kTab='m';kQ='';$('#kSearch').value='';
+        toast('কী মেম্বারের টেলিগ্রামে চলে গেছে');loadReqs();loadCloud();renderKeys();
+      })
+      .catch(function(er){
+        if(cloudOn())fbf(cu('keys/'+kid(k.key)+'/m'),{method:'DELETE'}).catch(function(){});
+        btn.disabled=false;toast(er.message||'ব্যর্থ হয়েছে');
+      });
+  });
+  $('#tmInvite').addEventListener('click',function(){
+    twf('/api/invite',{}).then(function(j){
+      $('#tmCode').innerHTML='<div class="keyres"><small>ইনভাইট কোড (২৪ ঘণ্টা, একজনের জন্য একবার)</small><div class="kv">'+esc(j.code)+'</div><small style="display:block;margin-bottom:12px">এই কোডটা টিম সদস্যকে দিন, সে বটে পাঠালেই যোগ হবে</small><button class="act copy" id="tmCodeCopy" style="width:100%"><svg class="ic"><use href="#i-copy"/></svg>কোড কপি করুন</button></div>';
+      $('#tmCodeCopy').addEventListener('click',function(){copyText(j.code,'কোড কপি হয়েছে')});
+    }).catch(function(er){toast(er.message)});
+  });
+  $('#tmList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-trm]');if(!d)return;
+    if(!confirm('এই সদস্যকে টিম থেকে সরাবেন? সে আর বটে কী চাইতে পারবে না।'))return;
+    twf('/api/team/remove',{id:d.dataset.trm}).then(function(){toast('সদস্য সরানো হয়েছে');loadTeam()}).catch(function(er){toast(er.message)});
+  });
+  function tgUserBlock(keyStr,on){
+    if(!twCfg())return;
+    var ko=allKeys().filter(function(x){return x.key===keyStr})[0];
+    if(!ko||!ko.tg||!ko.tg.for)return;
+    if(!confirm(ko.tg.for+(on?' ইউজারনেমও ব্লক করবেন? তাহলে এই ইউজারনেমের জন্য আর নতুন কী দেওয়া যাবে না।':' ইউজারনেমের ব্লকও তুলে নেবেন?')))return;
+    twf('/api/blockuser',{username:ko.tg.for,on:on}).then(function(){toast(on?'ইউজারনেমও ব্লক হয়েছে':'ইউজারনেম আনব্লক হয়েছে')}).catch(function(er){toast(er.message)});
+  }
+  function twUi(){
+    var c=twCfg();
+    $('#twUrl').value=c?c.u:'';$('#twSec').value='';
+    $('#twSec').placeholder=c?'সিক্রেট সংরক্ষিত আছে (বদলাতে নতুনটা লিখুন)':'অ্যাডমিন সিক্রেট';
+    $('#twDel').style.display=c?'inline-flex':'none';
+    $('#twHint').textContent=c?'বট সংযুক্ত আছে।':'সংযোগ না দিলে রিকোয়েস্ট ও টিম অংশ দেখা যাবে না।';
+  }
+  $('#twSave').addEventListener('click',function(){
+    var u=$('#twUrl').value.trim(),sec=$('#twSec').value.trim(),old=twCfg();
+    if(!/^https:\/\//i.test(u)){toast('লিংক https:// দিয়ে শুরু হতে হবে');return}
+    if(!sec&&old)sec=old.s;
+    if(!sec){toast('অ্যাডমিন সিক্রেট লিখুন');return}
+    var cfg={u:u,s:sec};
+    twf('/api/ping',null,cfg).then(function(){
+      ls('minar_tgw',JSON.stringify(cfg));twUi();$('#twHint').textContent='সংযোগ ঠিক আছে, সংরক্ষণ হয়েছে।';
+      toast('বট সংযুক্ত হয়েছে');loadReqs();loadTeam();
+    }).catch(function(er){$('#twHint').textContent='সংযোগ হয়নি: '+er.message})
+  });
+  $('#twDel').addEventListener('click',function(){
+    if(!confirm('এই ডিভাইস থেকে বটের সংযোগ মুছবেন?'))return;
+    ls('minar_tgw',null);reqList=[];teamList=[];twUi();renderReqs();renderTeam();toast('সংযোগ মোছা হয়েছে');
+  });
+  setInterval(function(){if(document.body.classList.contains('isadmin')&&!document.hidden&&twCfg())loadReqs()},45000);
+  twUi();renderReqs();renderTeam();
   renderKeys();loadCloud();
   buildMarkets($('#sMarkets'),function(m){sMarket=m;renderStats()});
   $('#sMarkets .chip').classList.add('active');
