@@ -2229,10 +2229,10 @@ body.isadmin .adm-only{display:block}
       var done=[],chain=Promise.resolve();
       l.forEach(function(it){
         chain=chain.then(function(){
-          var meta=JSON.stringify({n:it.name||'',dur:it.dur||0,exp:it.exp||0,c:it.c||0,t:'m',tg:it.tg||null});
+          var meta=JSON.stringify({n:it.name||'',dur:it.dur||0,exp:it.exp||0,c:it.c||0,t:it.t==='o'?'o':'m',tg:it.tg||null});
           var put=cloudOn()?fbf(cu('keys/'+kid(it.key)+'/m'),{method:'PUT',body:meta}).then(function(x){if(!x.ok)throw 0}):Promise.resolve();
           return put.then(function(){
-            if(!have[kid(it.key)]){loc.unshift({key:it.key,name:it.name||'',dur:it.dur||0,exp:it.exp||0,created:it.c||0,t:'m',tg:it.tg||null});have[kid(it.key)]=1}
+            if(!have[kid(it.key)]){loc.unshift({key:it.key,name:it.name||'',dur:it.dur||0,exp:it.exp||0,created:it.c||0,t:it.t==='o'?'o':'m',tg:it.tg||null});have[kid(it.key)]=1}
             done.push(it.key);
           }).catch(function(){});
         });
@@ -2336,7 +2336,9 @@ body.isadmin .adm-only{display:block}
       b.disabled=false;toast('বট সাজানো হয়েছে');
     }).catch(function(er){b.disabled=false;$('#brHint').textContent='ব্যর্থ: '+er.message})
   });
-  setInterval(function(){if(document.body.classList.contains('isadmin')&&!document.hidden&&twCfg())loadReqs()},45000);
+  setInterval(function(){if(document.body.classList.contains('isadmin')&&!document.hidden&&twCfg())loadReqs()},20000);
+  function adminRefresh(){if(document.body.classList.contains('isadmin')&&!document.hidden){if(twCfg())loadReqs();loadCloud()}}
+  document.addEventListener('visibilitychange',adminRefresh);window.addEventListener('focus',adminRefresh);
   twUi();renderReqs();renderTeam();showGrp();
   renderKeys();loadCloud();
   buildMarkets($('#sMarkets'),function(m){sMarket=m;renderStats()});
